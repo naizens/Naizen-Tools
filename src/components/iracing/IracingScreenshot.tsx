@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, ChevronDown, ExternalLink, FolderOpen, RefreshCw, Settings, Trash2, X } from 'lucide-react'
-import { useToolStore } from '@/store/toolStore'
+import { useScreenshot, useSetScreenshot } from '@/store/hooks'
 import Toggle from '@/components/ui/Toggle'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -16,18 +16,11 @@ const RESOLUTION_PRESETS: Record<string, { w: number; h: number }> = {
   custom:  { w: 0,     h: 0    },
 }
 
-const FORMAT_LABELS: Record<string, string> = { jpeg: 'JPEG', png: 'PNG', webp: 'WebP' }
-
-const FILENAME_TOKENS = [
-  '{track}', '{trackFull}', '{driver}', '{car}', '{carFull}',
-  '{carClass}', '{sessionType}', '{lap}', '{date}', '{time}', '{datetime}', '{counter}',
-]
-
 type Resolution = keyof typeof RESOLUTION_PRESETS
 
 // ─── Renderer capture ─────────────────────────────────────────────────────────
 
-async function acquireStream(sourceId: string | null, w: number, h: number): Promise<MediaStream> {
+async function acquireStream(sourceId: string | null, _w: number, _h: number): Promise<MediaStream> {
   return navigator.mediaDevices.getUserMedia({
     audio: false,
     video: {
@@ -85,8 +78,8 @@ function fmtMtime(ms: number) {
 
 
 export default memo(function IracingScreenshot() {
-  const cfg    = useToolStore((s) => s.screenshot)
-  const setCfg = useToolStore((s) => s.setScreenshot)
+  const cfg    = useScreenshot()
+  const setCfg = useSetScreenshot()
 
   const [connected, setConnected]   = useState(false)
   const [taking, setTaking]         = useState(false)

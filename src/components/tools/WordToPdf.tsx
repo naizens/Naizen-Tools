@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { FileText, FolderOpen, Trash2, CheckCircle, XCircle, Loader, ExternalLink, Plus } from 'lucide-react'
-import { useToolStore, type WordPdfFile } from '@/store/toolStore'
+import { type WordPdfFile } from '@/store/toolStore'
+import { useWordPdfFiles, useSetWordPdfFiles, useWordPdfOutFolder, useSetWordPdfOutFolder } from '@/store/hooks'
 
 type FileEntry = WordPdfFile
 
@@ -12,10 +13,10 @@ function statusIcon(status: FileEntry['status']) {
 }
 
 export default memo(function WordToPdf() {
-  const files        = useToolStore((s) => s.wordPdfFiles)
-  const setFiles     = useToolStore((s) => s.setWordPdfFiles)
-  const outFolder    = useToolStore((s) => s.wordPdfOutFolder)
-  const setOutFolder = useToolStore((s) => s.setWordPdfOutFolder)
+  const files        = useWordPdfFiles()
+  const setFiles     = useSetWordPdfFiles()
+  const outFolder    = useWordPdfOutFolder()
+  const setOutFolder = useSetWordPdfOutFolder()
   const [converting, setConverting] = useState(false)
   const dropRef = useRef<HTMLDivElement>(null)
   const [dragOver, setDragOver]   = useState(false)

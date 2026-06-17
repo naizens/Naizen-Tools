@@ -15,7 +15,10 @@ export default function ManagedFilesModal({ allFiles, managedFiles, onClose, onS
   const [custom, setCustom]     = useState('')
 
   const toggle = (f: string) => setSelected((prev) => {
-    const next = new Set(prev); next.has(f) ? next.delete(f) : next.add(f); return next
+    const next = new Set(prev)
+    if (next.has(f)) next.delete(f)
+    else next.add(f)
+    return next
   })
 
   const addCustom = () => {

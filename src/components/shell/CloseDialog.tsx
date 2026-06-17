@@ -1,14 +1,14 @@
 import { ArrowRight, X } from 'lucide-react'
 import { useState } from 'react'
-import { useToolStore } from '@/store/toolStore'
+import { useSetCloseAction, useSetRememberCloseAction } from '@/store/hooks'
 
 interface Props {
   onClose: () => void
 }
 
 export default function CloseDialog({ onClose }: Props) {
-  const setCloseAction        = useToolStore((s) => s.setCloseAction)
-  const setRememberCloseAction = useToolStore((s) => s.setRememberCloseAction)
+  const setCloseAction         = useSetCloseAction()
+  const setRememberCloseAction = useSetRememberCloseAction()
   const [remember, setRemember] = useState(false)
 
   function choose(action: 'minimize' | 'quit') {
@@ -27,7 +27,7 @@ export default function CloseDialog({ onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="w-72 rounded-lg bg-surface/8 backdrop-blur-xl border border-surface/12 shadow-2xl overflow-hidden">
+      <div className="w-72 rounded-lg bg-app/85 backdrop-blur-xl border border-surface/15 shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-surface/10">
           <span className="text-xs font-mono font-semibold text-muted/60">Close Window</span>

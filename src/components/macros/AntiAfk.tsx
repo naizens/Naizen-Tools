@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react'
 import { useToolStore } from '@/store/toolStore'
+import { useAfkRunning, useAfkConfig, useSetConfig, useAfkPresses, useAfkRemaining } from '@/store/hooks'
 import Panel from '@/components/ui/Panel'
 import Button from '@/components/ui/Button'
 import Spinbox from '@/components/ui/Spinbox'
@@ -9,17 +10,17 @@ import HotkeyBox from '@/components/ui/HotkeyBox'
 import Toggle from '@/components/ui/Toggle'
 
 export default memo(function AntiAfk() {
-  const running = useToolStore((s) => s.running.afk)
-  const config = useToolStore((s) => s.config.afk)
-  const setConfig = useToolStore((s) => s.setConfig)
-  const afkPresses = useToolStore((s) => s.afkPresses)
-  const afkRemaining = useToolStore((s) => s.afkRemaining)
+  const running      = useAfkRunning()
+  const config       = useAfkConfig()
+  const setConfig    = useSetConfig()
+  const afkPresses   = useAfkPresses()
+  const afkRemaining = useAfkRemaining()
 
   const setSHold = useCallback((v: number) => setConfig('afk', { sHold: v }), [setConfig])
   const setIntervalMs = useCallback((v: number) => setConfig('afk', { intervalMs: v }), [setConfig])
   const setWindowTitle = useCallback((t: string) => setConfig('afk', { windowTitle: t }), [setConfig])
   const setHotkey = useCallback((raw: string | null) => setConfig('afk', { hotkey: raw }), [setConfig])
-  const setEnterEnabled = useCallback(() => setConfig('afk', { enterEnabled: !config.enterEnabled }), [setConfig, config.enterEnabled])
+  const setEnterEnabled = useCallback(() => setConfig('afk', { enterEnabled: !useToolStore.getState().config.afk.enterEnabled }), [setConfig])
   const setEnterIntervalMs = useCallback((v: number) => setConfig('afk', { enterIntervalMs: v * 1000 }), [setConfig])
 
   const toggle = useCallback(() => {

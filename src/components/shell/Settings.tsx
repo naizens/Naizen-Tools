@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { useToolStore } from '@/store/toolStore'
+import { useTheme, useSetTheme, useAutostart, useSetAutostart, useCloseAction, useSetCloseAction } from '@/store/hooks'
 import Modal from '@/components/ui/Modal'
 import Toggle from '@/components/ui/Toggle'
 
@@ -8,12 +8,12 @@ interface Props {
 }
 
 export default memo(function Settings({ onClose }: Props) {
-  const theme    = useToolStore((s) => s.theme)
-  const setTheme = useToolStore((s) => s.setTheme)
-  const autostart      = useToolStore((s) => s.autostart)
-  const setAutostart   = useToolStore((s) => s.setAutostart)
-  const closeAction    = useToolStore((s) => s.closeAction)
-  const setCloseAction = useToolStore((s) => s.setCloseAction)
+  const theme          = useTheme()
+  const setTheme       = useSetTheme()
+  const autostart      = useAutostart()
+  const setAutostart   = useSetAutostart()
+  const closeAction    = useCloseAction()
+  const setCloseAction = useSetCloseAction()
 
   function toggleCloseAction() {
     const next = closeAction === 'minimize' ? 'quit' : 'minimize'

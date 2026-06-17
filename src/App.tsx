@@ -1,5 +1,9 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import { useToolStore } from './store/toolStore'
+import {
+  useTheme, useCloseAction, useRememberCloseAction,
+  useSetRunning, useSetAfkTick, useSetAutostart,
+} from './store/hooks'
 import TitleBar from './components/shell/TitleBar'
 import Navbar, { type Tool } from './components/shell/Navbar'
 import UpdateBadge from './components/shell/UpdateBadge'
@@ -17,6 +21,8 @@ const PatchNotes   = React.lazy(() => import('./components/shell/PatchNotes'))
 const Settings     = React.lazy(() => import('./components/shell/Settings'))
 const About        = React.lazy(() => import('./components/shell/About'))
 
+type ActiveModal = 'patchNotes' | 'settings' | 'about' | 'close' | null
+
 function ToolFallback() {
   return (
     <div className="rounded-2xl bg-surface/5 backdrop-blur-md border border-surface/10 p-5 h-32 animate-pulse" />
@@ -24,26 +30,22 @@ function ToolFallback() {
 }
 
 export default function App() {
-  const theme = useToolStore((s) => s.theme)
-  const setRunning = useToolStore((s) => s.setRunning)
-  const setAfkTick = useToolStore((s) => s.setAfkTick)
-  const setAutostart = useToolStore((s) => s.setAutostart)
+  const theme               = useTheme()
+  const setRunning          = useSetRunning()
+  const setAfkTick          = useSetAfkTick()
+  const setAutostart        = useSetAutostart()
+  const rememberCloseAction = useRememberCloseAction()
+  const closeAction         = useCloseAction()
 
   const [activeTool, setActiveTool] = useState<Tool>('afk')
-  const [patchNotesOpen, setPatchNotesOpen] = useState(false)
-  const [settingsOpen, setSettingsOpen]     = useState(false)
-  const [aboutOpen, setAboutOpen]           = useState(false)
-  const [closeDialogOpen, setCloseDialogOpen] = useState(false)
-
-  const rememberCloseAction = useToolStore((s) => s.rememberCloseAction)
-  const closeAction         = useToolStore((s) => s.closeAction)
+  const [activeModal, setActiveModal] = useState<ActiveModal>(null)
 
   function handleClose() {
     if (rememberCloseAction) {
       if (closeAction === 'quit') window.api.windowQuit()
       else window.api.windowHide()
     } else {
-      setCloseDialogOpen(true)
+      setActiveModal('close')
     }
   }
 
@@ -78,10 +80,10 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    window.api.onToolStatus(({ tool, running }) => {
+    const cleanupStatus   = window.api.onToolStatus(({ tool, running }) => {
       setRunning(tool as Parameters<typeof setRunning>[0], running)
     })
-    window.api.onAfkTick(({ remaining, presses }) => {
+    const cleanupAfkTick  = window.api.onAfkTick(({ remaining, presses }) => {
       setAfkTick(remaining, presses)
     })
 
@@ -93,7 +95,7 @@ export default function App() {
     }
 
     // Toggle tool when global hotkey is pressed
-    window.api.onHotkeyTrigger(({ tool }) => {
+    const cleanupHotkey = window.api.onHotkeyTrigger(({ tool }) => {
       const state = useToolStore.getState()
       const isRunning = state.running[tool as keyof typeof state.running]
       if (isRunning) {
@@ -103,11 +105,17 @@ export default function App() {
         window.api.startTool(tool, cfg as unknown as Record<string, unknown>)
       }
     })
+
+    return () => {
+      cleanupStatus?.()
+      cleanupAfkTick?.()
+      cleanupHotkey?.()
+    }
   }, [setRunning, setAfkTick])
 
   return (
     <div className="flex flex-col h-screen bg-app text-muted/80 select-none">
-      <TitleBar onPatchNotes={() => setPatchNotesOpen(true)} onSettings={() => setSettingsOpen(true)} onAbout={() => setAboutOpen(true)} onClose={handleClose} />
+      <TitleBar onPatchNotes={() => setActiveModal('patchNotes')} onSettings={() => setActiveModal('settings')} onAbout={() => setActiveModal('about')} onClose={handleClose} />
       <UpdateBadge />
       <Navbar active={activeTool} onChange={setActiveTool} />
       <main className={[
@@ -129,23 +137,23 @@ export default function App() {
           {activeTool === 'word-pdf'        && <WordToPdf />}
         </Suspense>
       </main>
-      {patchNotesOpen && (
+      {activeModal === 'patchNotes' && (
         <Suspense fallback={null}>
-          <PatchNotes onClose={() => setPatchNotesOpen(false)} />
+          <PatchNotes onClose={() => setActiveModal(null)} />
         </Suspense>
       )}
-      {settingsOpen && (
+      {activeModal === 'settings' && (
         <Suspense fallback={null}>
-          <Settings onClose={() => setSettingsOpen(false)} />
+          <Settings onClose={() => setActiveModal(null)} />
         </Suspense>
       )}
-      {aboutOpen && (
+      {activeModal === 'about' && (
         <Suspense fallback={null}>
-          <About onClose={() => setAboutOpen(false)} />
+          <About onClose={() => setActiveModal(null)} />
         </Suspense>
       )}
-      {closeDialogOpen && (
-        <CloseDialog onClose={() => setCloseDialogOpen(false)} />
+      {activeModal === 'close' && (
+        <CloseDialog onClose={() => setActiveModal(null)} />
       )}
     </div>
   )

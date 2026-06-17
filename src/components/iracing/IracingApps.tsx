@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronDown, Copy, FolderOpen, Pencil, Plus, Trash2, X } from 'lucide-react'
-import { useToolStore, defaultApp, type IracingApp, type IracingProfile } from '@/store/toolStore'
+import { defaultApp, type IracingApp, type IracingProfile } from '@/store/toolStore'
+import { useIracingProfiles, useActiveProfileId, useSetProfiles, useSetActiveProfile, useSetProfileApps } from '@/store/hooks'
 
 type AppState = 'running' | 'stopped' | 'notfound'
 
@@ -11,14 +12,14 @@ function randomId() {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default memo(function IracingApps() {
-  const profiles        = useToolStore((s) => s.iracingProfiles)
-  const activeProfileId = useToolStore((s) => s.activeProfileId)
-  const setProfiles     = useToolStore((s) => s.setProfiles)
-  const setActiveProfile = useToolStore((s) => s.setActiveProfile)
-  const setProfileApps  = useToolStore((s) => s.setProfileApps)
+  const profiles         = useIracingProfiles()
+  const activeProfileId  = useActiveProfileId()
+  const setProfiles      = useSetProfiles()
+  const setActiveProfile = useSetActiveProfile()
+  const setProfileApps   = useSetProfileApps()
 
   const profile = profiles.find((p) => p.id === activeProfileId) ?? profiles[0]
-  const apps = profile?.apps ?? []
+  const apps = useMemo(() => profile?.apps ?? [], [profile])
 
   const [status, setStatus] = useState<Record<string, { running: boolean; exists: boolean }>>({})
   const [icons, setIcons]   = useState<Record<string, string>>({})

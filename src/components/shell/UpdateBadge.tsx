@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 
-export default function UpdateBadge() {
+export default memo(function UpdateBadge() {
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -21,4 +21,4 @@ export default function UpdateBadge() {
       </button>
     </div>
   )
-}
+})

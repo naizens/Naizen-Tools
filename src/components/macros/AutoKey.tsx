@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from 'react'
-import { useToolStore } from '@/store/toolStore'
+import { useAutoKeyRunning, useAutoKeyConfig, useSetConfig } from '@/store/hooks'
 import Panel from '@/components/ui/Panel'
 import Button from '@/components/ui/Button'
 import Spinbox from '@/components/ui/Spinbox'
@@ -8,9 +8,9 @@ import StatusBadge from '@/components/ui/StatusBadge'
 import HotkeyBox from '@/components/ui/HotkeyBox'
 
 export default memo(function AutoKey() {
-  const running = useToolStore((s) => s.running.autokey)
-  const config = useToolStore((s) => s.config.autokey)
-  const setConfig = useToolStore((s) => s.setConfig)
+  const running   = useAutoKeyRunning()
+  const config    = useAutoKeyConfig()
+  const setConfig = useSetConfig()
   const [capturing, setCapturing] = useState(false)
 
   const setDownMs = useCallback((v: number) => setConfig('autokey', { downMs: v }), [setConfig])

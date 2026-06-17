@@ -1,11 +1,11 @@
 import { memo, useCallback } from 'react'
-import { useToolStore } from '@/store/toolStore'
+import { useWholdRunning } from '@/store/hooks'
 import Panel from '@/components/ui/Panel'
 import Button from '@/components/ui/Button'
 import StatusBadge from '@/components/ui/StatusBadge'
 
 export default memo(function WHold() {
-  const running = useToolStore((s) => s.running.whold)
+  const running = useWholdRunning()
 
   const toggle = useCallback(() => {
     if (running) {

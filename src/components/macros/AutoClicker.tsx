@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from 'react'
-import { useToolStore } from '@/store/toolStore'
+import { useClickerRunning, useClickerConfig, useSetConfig } from '@/store/hooks'
 import Panel from '@/components/ui/Panel'
 import Button from '@/components/ui/Button'
 import Spinbox from '@/components/ui/Spinbox'
@@ -17,9 +17,9 @@ const BUTTON_LABELS: Record<MouseButton, string> = {
 }
 
 export default memo(function AutoClicker() {
-  const running = useToolStore((s) => s.running.clicker)
-  const config = useToolStore((s) => s.config.clicker)
-  const setConfig = useToolStore((s) => s.setConfig)
+  const running   = useClickerRunning()
+  const config    = useClickerConfig()
+  const setConfig = useSetConfig()
   const [capturing, setCapturing] = useState(false)
 
   const setInterval_ = useCallback((v: number) => setConfig('clicker', { intervalMs: v }), [setConfig])

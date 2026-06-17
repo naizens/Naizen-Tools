@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { useToolStore } from '@/store/toolStore'
+import { useAllRunning } from '@/store/hooks'
 
 export type Tool = 'afk' | 'clicker' | 'autokey' | 'screenshot' | 'iracing-apps' | 'iracing-ini' | 'iracing-monitor' | 'word-pdf'
 
@@ -93,7 +93,7 @@ function Dropdown({ label, items, tools, active, running, width, onChange }: Dro
 }
 
 export default function Navbar({ active, onChange }: Props) {
-  const running = useToolStore((s) => s.running)
+  const running = useAllRunning()
 
   return (
     <nav className="flex border-b border-surface/10 px-2 shrink-0">

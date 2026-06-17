@@ -1,18 +1,18 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { AlertTriangle, ArrowDown, ArrowUp, FileText, FolderOpen, Pencil, Plus, RefreshCw, Save, Settings, Trash2, X } from 'lucide-react'
-import { useToolStore } from '@/store/toolStore'
+import { useIniFolder, useSetIniFolder, useIniActiveProfileId, useSetIniActiveProfile, useIniManagedFiles, useSetIniManagedFiles } from '@/store/hooks'
 import { escapeHtml, computeMatches, sourceName, fmtDate, type IniProfile } from './types'
 import SaveDialog from './SaveDialog'
 import EditDialog from './EditDialog'
 import ManagedFilesModal from './ManagedFilesModal'
 
 export default memo(function IniConfig() {
-  const folder          = useToolStore((s) => s.iniFolder)
-  const setFolder       = useToolStore((s) => s.setIniFolder)
-  const activeId        = useToolStore((s) => s.iniActiveProfileId)
-  const setActiveId     = useToolStore((s) => s.setIniActiveProfile)
-  const managedFiles    = useToolStore((s) => s.iniManagedFiles)
-  const setManagedFiles = useToolStore((s) => s.setIniManagedFiles)
+  const folder          = useIniFolder()
+  const setFolder       = useSetIniFolder()
+  const activeId        = useIniActiveProfileId()
+  const setActiveId     = useSetIniActiveProfile()
+  const managedFiles    = useIniManagedFiles()
+  const setManagedFiles = useSetIniManagedFiles()
 
   const [files, setFiles]       = useState<string[]>([])
   const [mtimes, setMtimes]     = useState<Record<string, number>>({})
@@ -43,7 +43,10 @@ export default memo(function IniConfig() {
   const lineNumRef   = useRef<HTMLDivElement>(null)
   const findInputRef = useRef<HTMLInputElement>(null)
   const [gutterStyle, setGutterStyle] = useState({ lineHeight: '20px', paddingTop: '16px', paddingBottom: '16px' })
-  const matches = findOpen ? computeMatches(draft, findQuery) : []
+  const matches = useMemo(
+    () => findOpen ? computeMatches(draft, findQuery) : [],
+    [findOpen, draft, findQuery],
+  )
 
   const highlightedHtml = useMemo(() => {
     if (!findOpen || !matches.length || !findQuery) return ''
@@ -357,7 +360,7 @@ export default memo(function IniConfig() {
                       {highlightedHtml && (
                         <div ref={highlightRef} aria-hidden
                           dangerouslySetInnerHTML={{ __html: highlightedHtml }}
-                          className="absolute inset-0 pt-4 pb-4 pr-4 pl-3 text-xs font-mono leading-5 whitespace-pre overflow-auto pointer-events-none [color:transparent] [&::-webkit-scrollbar]:hidden"
+                          className="absolute inset-0 pt-4 pb-4 pr-4 pl-3 text-xs font-mono leading-5 whitespace-pre overflow-auto pointer-events-none text-transparent [&::-webkit-scrollbar]:hidden"
                         />
                       )}
                       <textarea ref={textareaRef} value={draft} onChange={(e) => setDraft(e.target.value)} spellCheck={false}
