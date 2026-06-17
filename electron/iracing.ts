@@ -58,6 +58,7 @@ export interface IracingTelemetry {
 }
 
 export class IracingBridge extends EventEmitter {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private sdk: any = null
   private _connected = false
   private _active = false

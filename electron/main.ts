@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, protocol, screen, Tray, shell, globalShortcut } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, screen, Tray, shell, globalShortcut } from 'electron'
 import { join } from 'path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'fs'
 import { spawn } from 'child_process'
@@ -370,11 +370,10 @@ function unregisterHotkey(tool: string) {
 
 // ─── Anti-Pause + FPS Limiter (anti_pause.dll via koffi) ─────────────────────
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 let fnInstallHook:              ((threadId: number) => boolean) | null = null
 let fnRemoveHook:               (() => void) | null = null
 let fnCreateConfig:             (() => void) | null = null
-let fnSetFps:                   ((fg: number, bg: number) => void) | null = null
+let _fnSetFps:                  ((fg: number, bg: number) => void) | null = null
 let fnGetWindowThreadProcessId: ((hwnd: number, pid: Uint32Array) => number) | null = null
 let hookInstalled = false
 
@@ -390,12 +389,12 @@ function loadAntiPauseDll() {
   fnInstallHook              = dll.func('bool __stdcall InstallHook(uint threadId)')
   fnRemoveHook               = dll.func('void __stdcall RemoveHook()')
   fnCreateConfig             = dll.func('void __stdcall CreateConfig()')
-  fnSetFps                   = dll.func('void __stdcall SetFps(float fg, float bg)')
+  _fnSetFps                  = dll.func('void __stdcall SetFps(float fg, float bg)')
   fnGetWindowThreadProcessId = user32.func('uint __stdcall GetWindowThreadProcessId(intptr hWnd, uint *lpdwProcessId)')
   fnCreateConfig()
 }
 
-function startKeepFocus(hwnd: number) {
+function _startKeepFocus(hwnd: number) {
   if (!hwnd) return
   stopKeepFocus()
   loadAntiPauseDll()
@@ -1013,9 +1012,9 @@ protocol.registerSchemesAsPrivileged([
 ])
 
 app.whenReady().then(() => {
-  protocol.registerFileProtocol('app-file', (request, callback) => {
-    const path = decodeURIComponent(request.url.slice('app-file:///'.length))
-    callback({ path })
+  protocol.handle('app-file', (request) => {
+    const filePath = decodeURIComponent(request.url.slice('app-file:///'.length))
+    return net.fetch('file:///' + filePath)
   })
 
   setupIpc()

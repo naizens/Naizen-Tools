@@ -1,6 +1,17 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@variant dark (.dark &);
+
+@theme {
+  --color-accent:  rgb(var(--accent));
+  --color-blue:    rgb(var(--blue));
+  --color-success: rgb(var(--success));
+  --color-warn:    rgb(var(--warn));
+  --color-amber:   rgb(var(--amber));
+  --color-surface: rgb(var(--surface));
+  --color-app:     var(--bg);
+  --color-muted:   rgb(var(--muted));
+}
 
 @layer base {
   :root {

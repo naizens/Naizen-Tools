@@ -49,8 +49,10 @@ export interface WindowBounds {
 export function getIracingWindow(): WindowBounds | null {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { windowManager } = require('node-window-manager')
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const windows: any[] = windowManager.getWindows()
   const iracingTitles = ['iracing.com simulator', 'iracing simulator', 'iracing']
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const win = windows.find((w: any) => {
     const title = (w.getTitle?.() ?? '').toLowerCase()
     return iracingTitles.some((t) => title.includes(t))
