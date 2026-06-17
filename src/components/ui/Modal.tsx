@@ -19,7 +19,7 @@ export default function Modal({ title, onClose, children, footer, width = 'max-w
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={onClose}>
       <div
-        className={`relative w-full ${width} mx-4 rounded-lg bg-surface/8 backdrop-blur-xl border border-surface/12 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col`}
+        className={`relative w-full ${width} mx-4 rounded-lg bg-app/85 backdrop-blur-xl border border-surface/15 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

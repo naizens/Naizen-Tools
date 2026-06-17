@@ -10,6 +10,7 @@ A collection of iRacing and gaming utilities built with Electron, React, and Typ
 - **iRacing Apps** — launch and manage companion apps automatically with iRacing start/stop
 - **Config Profiles** — save and switch iRacing `.ini` config sets with a built-in editor
 - **Monitor Tool** — change resolution and refresh rate per monitor with Desktop/iRacing presets
+- **Word to PDF** — batch-convert `.docx` files to PDF via drag & drop
 
 ## Download
 
@@ -23,7 +24,32 @@ npm run dev
 ```
 
 ```bash
+npm run build  # production build
 npm run dist   # build installer
+npm run lint   # ESLint check
+```
+
+## Stack
+
+| | |
+|---|---|
+| Electron | 42 |
+| React | 19 |
+| TypeScript | 6 |
+| Tailwind CSS | 4 |
+| Vite / electron-vite | 7 / 5 |
+| Zustand | 5 |
+
+## Troubleshooting
+
+### `Error: Electron uninstall` when running `npm run dev`
+
+The Electron binary is downloaded lazily and may be missing after a fresh `npm install` on a new machine or after a major version upgrade.
+
+**Fix:**
+```bash
+node node_modules/electron/install.js
+npm run dev
 ```
 
 ## References & Acknowledgements
