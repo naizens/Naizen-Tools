@@ -4,8 +4,6 @@ A collection of iRacing and gaming utilities built with Electron, React, and Typ
 
 ## Features
 
-- **Anti-AFK** — automatically prevents inactivity kicks
-- **Macros** — Auto Clicker and Auto Key with configurable hotkeys
 - **iRacing Screenshot** — take high-resolution screenshots (up to 8K) with automatic watermark crop and gallery
 - **iRacing Apps** — launch and manage companion apps automatically with iRacing start/stop
 - **Config Profiles** — save and switch iRacing `.ini` config sets with a built-in editor
